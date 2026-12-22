@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pbi-admin"
+description = "Command line tool for Power BI admin tasks via the REST API"
+requires-python = ">=3.9"
+license = "Unlicense"
+dynamic = ["version"]
+dependencies = [
+    "msal>=1.20",
+    "requests>=2.28",
+]
+
+[project.optional-dependencies]
+# Read config from a .env file in the current folder
+dotenv = ["python-dotenv>=1.0"]
+dev = [
+    "python-dotenv>=1.0",
+    "pytest>=7",
+    "responses>=0.23",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+pbi-admin = "pbi_admin.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "pbi_admin.__version__"}
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
