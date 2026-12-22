@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pbi-admin"
 description = "Command line tool for Power BI admin tasks via the REST API"
+readme = "README.md"
 requires-python = ">=3.9"
 license = "Unlicense"
 dynamic = ["version"]
