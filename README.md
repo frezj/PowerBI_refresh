@@ -7,7 +7,7 @@ Two small Python scripts to refresh Power BI datasets (semantic models) through 
 
 Typical use: a source system was late or a gateway was down at night. Run `Check_Not_Refreshed.py` in the morning and only the broken datasets are refreshed again. `Refresh_All.py` is for the case when all reports must show new data now, for example after a manual data fix.
 
-The same tasks are also available as a command line tool that you install with `pip`: `pbi-admin refresh` and `pbi-admin refresh --only-failed`. See [pbi-admin](pbi-admin/README.md). It is work in progress, the scripts below stay as they are.
+The same tasks are also available as a command line tool that you install with `pip`: `pbi-admin refresh` and `pbi-admin refresh --only-failed`. The tool also has `pbi-admin activity-log` from [PowerBIActivityLog](https://github.com/frezj/PowerBIActivityLog). See [pbi-admin](pbi-admin/README.md). It is work in progress, the scripts below stay as they are.
 
 ## How it works
 
