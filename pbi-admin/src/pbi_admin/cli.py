@@ -4,7 +4,7 @@ import os
 import sys
 import traceback
 
-from . import __version__
+from . import __version__, activity_log
 from .client import ConfigError, PowerBIError, connect, load_dotenv_file, load_workspace_ids
 from .refresh import refresh_workspaces
 
@@ -28,6 +28,20 @@ def cmd_refresh(args):
     return 1 if summary.failed else 0
 
 
+def cmd_activity_log(args):
+    # Dry run with --from reads only the API, so it works without a database
+    need_db = not (args.dry_run and args.start)
+    db = activity_log.load_db_config(require_conn=need_db)
+    conn = activity_log.connect_db(db['conn_str']) if need_db else None
+    try:
+        activity_log.sync(conn, connect, db['table'], db['reload_hours'],
+                          start=args.start, end=args.end, dry_run=args.dry_run)
+    finally:
+        if conn is not None:
+            conn.close()
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog='pbi-admin',
@@ -48,6 +62,20 @@ def build_parser():
     refresh.add_argument('--dry-run', action='store_true',
                          help='show which datasets would be refreshed, do not start refreshes')
     refresh.set_defaults(func=cmd_refresh)
+
+    log = commands.add_parser(
+        'activity-log', help='load report views from the activity log to SQL Server',
+        description='Load ViewReport events to a SQL Server table. Each run continues from the last loaded hour '
+                    'and replaces the last ACTIVITY_LOG_RELOAD_HOURS hours, so a re-run gives no duplicates. '
+                    'Needs ACTIVITY_LOG_ODBC and the pyodbc package.')
+    log.add_argument('--from', dest='start', type=activity_log.parse_hour_arg, metavar='HOUR',
+                     help='reload from this UTC hour instead of the last loaded hour, e.g. 2026-11-30 or 2026-11-30T09')
+    log.add_argument('--to', dest='end', type=activity_log.parse_hour_arg, metavar='HOUR',
+                     help='reload up to this UTC hour (not included). Default: end of the last full hour')
+    log.add_argument('--dry-run', action='store_true',
+                     help='read events and print them, do not change the table. '
+                          'With --from no database connection is needed')
+    log.set_defaults(func=cmd_activity_log)
     return parser
 
 
