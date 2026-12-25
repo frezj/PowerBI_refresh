@@ -17,6 +17,8 @@ dependencies = [
 [project.optional-dependencies]
 # Read config from a .env file in the current folder
 dotenv = ["python-dotenv>=1.0"]
+# SQL Server driver for the activity-log command
+sql = ["pyodbc>=4.0"]
 dev = [
     "python-dotenv>=1.0",
     "pytest>=7",
